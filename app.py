@@ -16,7 +16,6 @@ from math import cos, sin, pi
 
 st.set_page_config(
     page_title="QuantumMind",
-    page_icon="🧠",
     layout="wide"
 )
 
