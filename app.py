@@ -118,7 +118,7 @@ h2,h3 {
 # HEADER
 # -------------------------------------------------------
 
-st.title("🧠 QuantumMind")
+st.title("QuantumMind")
 
 st.caption(
     "Quantum Probability Decision Intelligence Simulator"
