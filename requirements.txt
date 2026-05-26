@@ -1,7 +1,8 @@
 streamlit
-qiskit
+plotly
 numpy
 pandas
-plotly
 networkx
 pyvis
+scipy
+streamlit-extras
