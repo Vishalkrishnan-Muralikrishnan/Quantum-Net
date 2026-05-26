@@ -21,7 +21,7 @@ st.set_page_config(
 )
 
 # -------------------------------------------------------
-# COLORFUL ADVANCED UI
+# ADVANCED COLORFUL UI
 # -------------------------------------------------------
 
 st.markdown(
@@ -71,7 +71,12 @@ h2,h3 {
 }
 
 .metric-card {
-    background: linear-gradient(135deg,rgba(255,119,0,0.15),rgba(131,56,236,0.15));
+    background: linear-gradient(
+        135deg,
+        rgba(255,119,0,0.15),
+        rgba(131,56,236,0.15)
+    );
+
     border-radius: 22px;
     padding: 20px;
     text-align: center;
@@ -83,6 +88,7 @@ h2,h3 {
     border-left: 6px solid #ff9e00;
     border-radius: 14px;
     padding: 20px;
+    margin-bottom: 15px;
 }
 
 .stButton>button {
@@ -109,13 +115,15 @@ h2,h3 {
 """,
     unsafe_allow_html=True
 )
-
 # -------------------------------------------------------
 # HEADER
 # -------------------------------------------------------
 
 st.title("🧠 QuantumMind")
-st.caption("Quantum Probability Decision Intelligence Simulator")
+
+st.caption(
+    "Quantum Probability Decision Intelligence Simulator"
+)
 
 # -------------------------------------------------------
 # HERO SECTION
@@ -124,19 +132,19 @@ st.caption("Quantum Probability Decision Intelligence Simulator")
 st.markdown(
     """
 <div class='card'>
+
 <h2>⚛ What is QuantumMind?</h2>
 
-QuantumMind explores how quantum probability models may represent human decision-making under uncertainty better than classical probability systems.
+QuantumMind explores how quantum probability
+models may represent human decision-making
+under uncertainty better than classical systems.
 
-Instead of treating beliefs as fixed values, QuantumMind models them as evolving probabilistic states influenced by:
+Instead of treating beliefs as fixed values,
+QuantumMind models them as evolving probabilistic states.
 
-- emotional context
-- information order
-- uncertainty
-- social influence
-- cognitive interference
+Inspired by:
+<b>Quantum Cognition</b>
 
-This project is inspired by the emerging field of <b>Quantum Cognition</b>.
 </div>
 """,
     unsafe_allow_html=True
@@ -153,13 +161,23 @@ c1, c2, c3, c4 = st.columns(4)
 with c1:
     emotion = st.selectbox(
         "Emotional State",
-        ["Neutral", "Fearful", "Optimistic", "Confused", "Aggressive"]
+        [
+            "Neutral",
+            "Fearful",
+            "Optimistic",
+            "Confused",
+            "Aggressive"
+        ]
     )
 
 with c2:
     context_order = st.selectbox(
         "Information Order",
-        ["Science First", "Politics First", "Finance First"]
+        [
+            "Science First",
+            "Politics First",
+            "Finance First"
+        ]
     )
 
 with c3:
@@ -178,8 +196,9 @@ with c4:
         0.55
     )
 
-run = st.button("🚀 Simulate Cognitive State")
-
+run = st.button(
+    "🚀 Simulate Cognitive State"
+)
 # -------------------------------------------------------
 # QUANTUM COGNITION ENGINE
 # -------------------------------------------------------
@@ -204,16 +223,25 @@ if run:
     context_bias = context_map[context_order]
 
     # Classical Model
+
     classical_probability = (
         0.4 * emotional_bias +
         0.3 * uncertainty +
         0.3 * social_pressure
     )
 
-    classical_probability = min(max(classical_probability, 0), 1)
+    classical_probability = min(
+        max(classical_probability, 0),
+        1
+    )
 
     # Quantum-style interference
-    phase = (emotional_bias + context_bias + uncertainty) * pi
+
+    phase = (
+        emotional_bias +
+        context_bias +
+        uncertainty
+    ) * pi
 
     quantum_probability = (
         classical_probability +
@@ -221,27 +249,35 @@ if run:
         0.15 * sin(2 * phase)
     )
 
-    quantum_probability = min(max(quantum_probability, 0), 1)
+    quantum_probability = min(
+        max(quantum_probability, 0),
+        1
+    )
 
-    interference_strength = abs(quantum_probability - classical_probability)
-
+    interference_strength = abs(
+        quantum_probability -
+        classical_probability
+    )
     # -------------------------------------------------------
-    # POPUP-LIKE ALERTS
+    # ALERTS
     # -------------------------------------------------------
 
     if interference_strength > 0.25:
+
         st.warning(
-            "⚠ Strong cognitive interference detected — contextual ordering is significantly affecting belief states."
+            "⚠ Strong cognitive interference detected."
         )
 
     elif interference_strength > 0.1:
+
         st.info(
-            "ℹ Moderate contextual influence detected within decision pathways."
+            "ℹ Moderate contextual influence detected."
         )
 
     else:
+
         st.success(
-            "✅ Stable cognitive state with low contextual interference."
+            "✅ Stable cognitive state detected."
         )
 
     # -------------------------------------------------------
@@ -271,14 +307,24 @@ if run:
         )
 
     with m4:
-        stability = "Stable" if interference_strength < 0.15 else "Volatile"
-        st.metric("Belief State", stability)
 
-    # -------------------------------------------------------
-    # VISUALIZATION
+        stability = (
+            "Stable"
+            if interference_strength < 0.15
+            else "Volatile"
+        )
+
+        st.metric(
+            "Belief State",
+            stability
+        )
+            # -------------------------------------------------------
+    # BELIEF VISUALIZATION
     # -------------------------------------------------------
 
-    st.markdown("## 🌌 Belief State Visualization")
+    st.markdown(
+        "## 🌌 Belief State Visualization"
+    )
 
     theta = np.linspace(0, 2*np.pi, 300)
 
@@ -311,13 +357,17 @@ if run:
         title='Dynamic Quantum Belief State Field'
     )
 
-    st.plotly_chart(fig, use_container_width=True)
-
+    st.plotly_chart(
+        fig,
+        use_container_width=True
+    )
+        # -------------------------------------------------------
+    # CLASSICAL VS QUANTUM
     # -------------------------------------------------------
-    # CLASSICAL VS QUANTUM COMPARISON
-    # -------------------------------------------------------
 
-    st.markdown("## ⚔ Classical vs Quantum Decision Modeling")
+    st.markdown(
+        "## ⚔ Classical vs Quantum Decision Modeling"
+    )
 
     compare = pd.DataFrame({
         'Model': ['Classical', 'Quantum'],
@@ -341,79 +391,132 @@ if run:
         height=450
     )
 
-    st.plotly_chart(fig2, use_container_width=True)
-
-    # -------------------------------------------------------
-    # SOCIAL NETWORK
-    # -------------------------------------------------------
-
-    st.markdown("## 🌐 Cognitive Influence Network")
-
-    G = nx.Graph()
-
-    nodes = [
-        "User",
-        "Media",
-        "Peers",
-        "Emotion",
-        "Context",
-        "Memory",
-        "AI Feed"
-    ]
-
-    for node in nodes:
-        G.add_node(node)
-
-    edges = [
-        ("User", "Media"),
-        ("User", "Peers"),
-        ("Emotion", "User"),
-        ("Context", "User"),
-        ("Memory", "User"),
-        ("AI Feed", "Media")
-    ]
-
-    G.add_edges_from(edges)
-
-    net = Network(
-        height='500px',
-        width='100%',
-        bgcolor='#111827',
-        font_color='white'
+    st.plotly_chart(
+        fig2,
+        use_container_width=True
     )
-
-    for node in G.nodes:
-
-        size = random.randint(18, 35)
-
-        net.add_node(
-            node,
-            label=node,
-            size=size
-        )
-
-    for edge in G.edges:
-        net.add_edge(edge[0], edge[1])
-
-    with tempfile.NamedTemporaryFile(delete=False, suffix='.html') as tmp:
-        net.save_graph(tmp.name)
-        html = open(tmp.name, 'r', encoding='utf-8').read()
-
-    components.html(html, height=520)
-
-    # -------------------------------------------------------
+        # -------------------------------------------------------
     # INTERPRETATION PANEL
     # -------------------------------------------------------
 
-    st.markdown("## 🧠 AI Cognitive Interpretation")
+    st.markdown(
+        "## 🧠 AI Cognitive Interpretation"
+    )
 
     interpretation = []
 
     if emotion == "Fearful":
+
         interpretation.append(
-            "Fear-based contexts increased uncertainty and amplified interference effects."
+            "Fear-based contexts increased uncertainty."
         )
 
     if social_pressure > 0.7:
+
         interpretation.append(
-           
+            "Strong external influence altered beliefs."
+        )
+
+    if uncertainty > 0.7:
+
+        interpretation.append(
+            "High uncertainty created unstable cognition."
+        )
+
+    if context_order == "Politics First":
+
+        interpretation.append(
+            "Political priming affected decision pathways."
+        )
+
+    if not interpretation:
+
+        interpretation.append(
+            "Belief states remained relatively stable."
+        )
+
+    for line in interpretation:
+
+        st.markdown(
+            f'''
+<div class="insight-box">
+{line}
+</div>
+''',
+            unsafe_allow_html=True
+        )
+            # -------------------------------------------------------
+    # TIMELINE
+    # -------------------------------------------------------
+
+    st.markdown(
+        "## 📈 Belief Evolution Timeline"
+    )
+
+    time = np.arange(0, 20)
+
+    belief = []
+
+    current = classical_probability
+
+    for t in time:
+
+        fluctuation = (
+            0.08*np.sin(t + phase)
+            + random.uniform(-0.03, 0.03)
+        )
+
+        current += fluctuation
+
+        current = min(
+            max(current, 0),
+            1
+        )
+
+        belief.append(current)
+
+    fig3 = go.Figure()
+
+    fig3.add_trace(
+        go.Scatter(
+            x=time,
+            y=belief,
+            mode='lines+markers',
+            name='Belief State'
+        )
+    )
+
+    fig3.update_layout(
+        template='plotly_dark',
+        paper_bgcolor='rgba(0,0,0,0)',
+        plot_bgcolor='rgba(0,0,0,0)',
+        height=450,
+        title='Evolution of Cognitive Belief State'
+    )
+
+    st.plotly_chart(
+        fig3,
+        use_container_width=True
+    )
+
+else:
+
+    st.markdown(
+        '''
+<div class="card">
+
+<h2>🧠 How QuantumMind Works</h2>
+
+1. Select emotional/contextual states
+2. Simulate probabilistic cognition
+3. Compare classical vs quantum prediction
+4. Observe contextual interference
+
+QuantumMind explores quantum cognition —
+an emerging field using quantum probability
+to model complex human reasoning.
+
+</div>
+''',
+        unsafe_allow_html=True
+    )
