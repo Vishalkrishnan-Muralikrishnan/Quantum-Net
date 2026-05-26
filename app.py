@@ -1,295 +1,419 @@
 import streamlit as st
-import streamlit.components.v1 as components
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
-from qiskit import QuantumCircuit
-from qiskit.quantum_info import Statevector
+import plotly.express as px
 import networkx as nx
 from pyvis.network import Network
 import tempfile
+import streamlit.components.v1 as components
+import random
+from math import cos, sin, pi
 
-st.set_page_config(page_title="QuantumNet", page_icon="🌐", layout="wide")
+# -------------------------------------------------------
+# PAGE CONFIG
+# -------------------------------------------------------
 
-st.markdown("""
+st.set_page_config(
+    page_title="QuantumMind",
+    page_icon="🧠",
+    layout="wide"
+)
+
+# -------------------------------------------------------
+# COLORFUL ADVANCED UI
+# -------------------------------------------------------
+
+st.markdown(
+    """
 <style>
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&display=swap');
+
+html, body, [class*="css"] {
+    font-family: 'Space Grotesk', sans-serif;
+}
+
 .stApp {
-    background: linear-gradient(135deg,#030712,#0f172a,#111827);
+    background:
+    radial-gradient(circle at top left,#ff7b00 0%,transparent 25%),
+    radial-gradient(circle at top right,#ff006e 0%,transparent 25%),
+    radial-gradient(circle at bottom left,#8338ec 0%,transparent 25%),
+    linear-gradient(135deg,#140d0d,#1a1a2e,#111827);
     color: white;
-    overflow-x: hidden;
 }
+
 .block-container {
-    max-width: 1200px;
     padding-top: 2rem;
+    max-width: 1250px;
 }
-h1,h2,h3 {
-    color: #22d3ee;
+
+h1 {
+    font-size: 4rem !important;
+    font-weight: 700 !important;
+    background: linear-gradient(90deg,#ff9e00,#ff006e,#8338ec);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
 }
+
+h2,h3 {
+    color: #ffb703;
+}
+
 .card {
+    background: rgba(255,255,255,0.07);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 24px;
+    padding: 25px;
+    box-shadow: 0px 0px 30px rgba(255,120,0,0.15);
+    margin-bottom: 20px;
+}
+
+.metric-card {
+    background: linear-gradient(135deg,rgba(255,119,0,0.15),rgba(131,56,236,0.15));
+    border-radius: 22px;
+    padding: 20px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.08);
+}
+
+.insight-box {
     background: rgba(255,255,255,0.05);
-    border-radius: 18px;
+    border-left: 6px solid #ff9e00;
+    border-radius: 14px;
     padding: 20px;
 }
+
+.stButton>button {
+    background: linear-gradient(90deg,#ff7b00,#ff006e);
+    color: white;
+    border-radius: 18px;
+    border: none;
+    padding: 0.8rem 1.4rem;
+    font-weight: bold;
+    width: 100%;
+    transition: 0.3s ease;
+}
+
+.stButton>button:hover {
+    transform: scale(1.02);
+    box-shadow: 0px 0px 20px rgba(255,100,0,0.5);
+}
+
+[data-testid="stMetricValue"] {
+    color: #ffffff;
+}
+
 </style>
-""", unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True
+)
 
-st.title("🌐 QuantumNet")
-st.caption("Interactive Quantum Internet Security Simulator")
+# -------------------------------------------------------
+# HEADER
+# -------------------------------------------------------
 
-with st.expander("📘 About This Project"):
-    st.write("""
-This project simulates how future quantum communication systems may securely transfer information using BB84-inspired quantum key distribution.
+st.title("🧠 QuantumMind")
+st.caption("Quantum Probability Decision Intelligence Simulator")
 
-It demonstrates:
-- secure quantum communication
-- eavesdropping detection
-- quantum state disturbance
-- future cybersecurity systems
-""")
+# -------------------------------------------------------
+# HERO SECTION
+# -------------------------------------------------------
 
-st.markdown("## ⚙ Simulation Controls")
+st.markdown(
+    """
+<div class='card'>
+<h2>⚛ What is QuantumMind?</h2>
 
-c1, c2, c3 = st.columns(3)
+QuantumMind explores how quantum probability models may represent human decision-making under uncertainty better than classical probability systems.
+
+Instead of treating beliefs as fixed values, QuantumMind models them as evolving probabilistic states influenced by:
+
+- emotional context
+- information order
+- uncertainty
+- social influence
+- cognitive interference
+
+This project is inspired by the emerging field of <b>Quantum Cognition</b>.
+</div>
+""",
+    unsafe_allow_html=True
+)
+
+# -------------------------------------------------------
+# CONTROLS
+# -------------------------------------------------------
+
+st.markdown("## ⚙ Cognitive Simulation Controls")
+
+c1, c2, c3, c4 = st.columns(4)
 
 with c1:
-    num_bits = st.slider("Number of Qubits", 8, 128, 32)
+    emotion = st.selectbox(
+        "Emotional State",
+        ["Neutral", "Fearful", "Optimistic", "Confused", "Aggressive"]
+    )
 
 with c2:
-    scenario = st.selectbox(
-        "Scenario",
-        [
-            "International Banking",
-            "Military Satellite",
-            "Medical Data Transfer"
-        ]
+    context_order = st.selectbox(
+        "Information Order",
+        ["Science First", "Politics First", "Finance First"]
     )
 
 with c3:
-    attack = st.radio(
-        "Transmission Mode",
-        ["Secure Channel", "Intercepted Channel"]
+    uncertainty = st.slider(
+        "Uncertainty Level",
+        0.0,
+        1.0,
+        0.45
     )
 
-run = st.button("🚀 Launch Simulation", use_container_width=True)
+with c4:
+    social_pressure = st.slider(
+        "Social Influence",
+        0.0,
+        1.0,
+        0.55
+    )
 
-context = {
-    "International Banking": "Banks exchange secure encryption keys internationally.",
-    "Military Satellite": "Defense systems communicate through quantum-secured satellites.",
-    "Medical Data Transfer": "Hospitals securely transfer sensitive patient information."
+run = st.button("🚀 Simulate Cognitive State")
+
+# -------------------------------------------------------
+# QUANTUM COGNITION ENGINE
+# -------------------------------------------------------
+
+emotion_map = {
+    "Neutral": 0.5,
+    "Fearful": 0.75,
+    "Optimistic": 0.25,
+    "Confused": 0.9,
+    "Aggressive": 0.65
 }
 
-st.info(context[scenario])
-
-# Quantum Functions
-
-def generate_bits(n):
-    return np.random.randint(0, 2, n)
-
-
-def generate_bases(n):
-    return np.random.choice(['+', 'x'], n)
-
-
-def encode(bits, bases):
-    qubits = []
-
-    for bit, base in zip(bits, bases):
-        qc = QuantumCircuit(1)
-
-        if bit == 1:
-            qc.x(0)
-
-        if base == 'x':
-            qc.h(0)
-
-        qubits.append(qc)
-
-    return qubits
-
-
-def measure(qubits, bases):
-    results = []
-
-    for qc, base in zip(qubits, bases):
-        temp = qc.copy()
-
-        if base == 'x':
-            temp.h(0)
-
-        state = Statevector.from_instruction(temp)
-        probs = state.probabilities()
-
-        results.append(np.random.choice([0, 1], p=probs))
-
-    return np.array(results)
+context_map = {
+    "Science First": 0.2,
+    "Politics First": 0.7,
+    "Finance First": 0.5
+}
 
 if run:
 
-    eve = attack == "Intercepted Channel"
+    emotional_bias = emotion_map[emotion]
+    context_bias = context_map[context_order]
 
-    alice_bits = generate_bits(num_bits)
-    alice_bases = generate_bases(num_bits)
+    # Classical Model
+    classical_probability = (
+        0.4 * emotional_bias +
+        0.3 * uncertainty +
+        0.3 * social_pressure
+    )
 
-    qubits = encode(alice_bits, alice_bases)
+    classical_probability = min(max(classical_probability, 0), 1)
 
-    if eve:
-        eve_bases = generate_bases(num_bits)
-        eve_results = measure(qubits, eve_bases)
-        qubits = encode(eve_results, eve_bases)
+    # Quantum-style interference
+    phase = (emotional_bias + context_bias + uncertainty) * pi
 
-    bob_bases = generate_bases(num_bits)
-    bob_results = measure(qubits, bob_bases)
+    quantum_probability = (
+        classical_probability +
+        0.25 * cos(phase) +
+        0.15 * sin(2 * phase)
+    )
 
-    matching = alice_bases == bob_bases
+    quantum_probability = min(max(quantum_probability, 0), 1)
 
-    alice_key = alice_bits[matching]
-    bob_key = bob_results[matching]
+    interference_strength = abs(quantum_probability - classical_probability)
 
-    errors = np.sum(alice_key != bob_key)
+    # -------------------------------------------------------
+    # POPUP-LIKE ALERTS
+    # -------------------------------------------------------
 
-    error_rate = (errors / len(alice_key)) * 100 if len(alice_key) else 0
+    if interference_strength > 0.25:
+        st.warning(
+            "⚠ Strong cognitive interference detected — contextual ordering is significantly affecting belief states."
+        )
 
-    secure = error_rate < 15
+    elif interference_strength > 0.1:
+        st.info(
+            "ℹ Moderate contextual influence detected within decision pathways."
+        )
 
-    if secure:
-        st.success("✅ Secure communication established")
     else:
-        st.error("⚠ Interception detected through quantum disturbance")
+        st.success(
+            "✅ Stable cognitive state with low contextual interference."
+        )
+
+    # -------------------------------------------------------
+    # METRICS
+    # -------------------------------------------------------
+
+    st.markdown("## 📊 Cognitive State Metrics")
 
     m1, m2, m3, m4 = st.columns(4)
 
-    m1.metric("Key Length", len(alice_key))
-    m2.metric("Errors", int(errors))
-    m3.metric("Error Rate", f"{error_rate:.2f}%")
-    m4.metric("Security", "SAFE" if secure else "BREACHED")
+    with m1:
+        st.metric(
+            "Classical Prediction",
+            f"{classical_probability * 100:.1f}%"
+        )
 
-    st.markdown("## 🚨 Threat Analysis")
+    with m2:
+        st.metric(
+            "Quantum Prediction",
+            f"{quantum_probability * 100:.1f}%"
+        )
 
-    if eve:
-        st.warning("""
-An attacker intercepted the quantum transmission.
+    with m3:
+        st.metric(
+            "Interference Strength",
+            f"{interference_strength * 100:.1f}%"
+        )
 
-The act of measurement disturbed the quantum states, increasing mismatch rates between sender and receiver.
+    with m4:
+        stability = "Stable" if interference_strength < 0.15 else "Volatile"
+        st.metric("Belief State", stability)
 
-Result:
-- compromised key rejected
-- secure session terminated
-- new key required
-""")
-    else:
-        st.success("No abnormal quantum disturbance detected.")
+    # -------------------------------------------------------
+    # VISUALIZATION
+    # -------------------------------------------------------
 
-    st.markdown("## 📊 Quantum Probability Visualization")
+    st.markdown("## 🌌 Belief State Visualization")
 
-    probabilities = []
+    theta = np.linspace(0, 2*np.pi, 300)
 
-    for i in range(min(16, len(qubits))):
-        state = Statevector.from_instruction(qubits[i])
-        probs = state.probabilities()
-        probabilities.append(probs[1])
+    radius = (
+        1
+        + 0.3*np.sin(theta*3 + phase)
+        + 0.2*np.cos(theta*5)
+    )
+
+    x = radius * np.cos(theta)
+    y = radius * np.sin(theta)
 
     fig = go.Figure()
 
     fig.add_trace(
-        go.Bar(
-            x=[f"Q{i}" for i in range(len(probabilities))],
-            y=probabilities
+        go.Scatter(
+            x=x,
+            y=y,
+            fill='toself',
+            mode='lines',
+            name='Quantum Belief State'
         )
     )
 
     fig.update_layout(
-        template="plotly_dark",
+        template='plotly_dark',
+        paper_bgcolor='rgba(0,0,0,0)',
+        plot_bgcolor='rgba(0,0,0,0)',
+        height=550,
+        title='Dynamic Quantum Belief State Field'
+    )
+
+    st.plotly_chart(fig, use_container_width=True)
+
+    # -------------------------------------------------------
+    # CLASSICAL VS QUANTUM COMPARISON
+    # -------------------------------------------------------
+
+    st.markdown("## ⚔ Classical vs Quantum Decision Modeling")
+
+    compare = pd.DataFrame({
+        'Model': ['Classical', 'Quantum'],
+        'Probability': [
+            classical_probability,
+            quantum_probability
+        ]
+    })
+
+    fig2 = px.bar(
+        compare,
+        x='Model',
+        y='Probability',
+        text='Probability'
+    )
+
+    fig2.update_layout(
+        template='plotly_dark',
         paper_bgcolor='rgba(0,0,0,0)',
         plot_bgcolor='rgba(0,0,0,0)',
         height=450
     )
 
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig2, use_container_width=True)
 
-    st.markdown("## 🌐 Quantum Network Map")
+    # -------------------------------------------------------
+    # SOCIAL NETWORK
+    # -------------------------------------------------------
+
+    st.markdown("## 🌐 Cognitive Influence Network")
 
     G = nx.Graph()
 
-    if scenario == "International Banking":
-        sender = "Dubai Bank"
-        receiver = "London Bank"
-    elif scenario == "Military Satellite":
-        sender = "Defense HQ"
-        receiver = "Satellite Relay"
-    else:
-        sender = "City Hospital"
-        receiver = "Research Center"
+    nodes = [
+        "User",
+        "Media",
+        "Peers",
+        "Emotion",
+        "Context",
+        "Memory",
+        "AI Feed"
+    ]
 
-    G.add_node(sender)
-    G.add_node("Quantum Channel")
-    G.add_node(receiver)
+    for node in nodes:
+        G.add_node(node)
 
-    if eve:
-        G.add_node("Attacker")
-        G.add_edge(sender, "Attacker")
-        G.add_edge("Attacker", "Quantum Channel")
-    else:
-        G.add_edge(sender, "Quantum Channel")
+    edges = [
+        ("User", "Media"),
+        ("User", "Peers"),
+        ("Emotion", "User"),
+        ("Context", "User"),
+        ("Memory", "User"),
+        ("AI Feed", "Media")
+    ]
 
-    G.add_edge("Quantum Channel", receiver)
+    G.add_edges_from(edges)
 
-    net = Network(height="500px", width="100%", bgcolor="#0f172a", font_color="white")
+    net = Network(
+        height='500px',
+        width='100%',
+        bgcolor='#111827',
+        font_color='white'
+    )
 
     for node in G.nodes:
-        net.add_node(node, label=node)
+
+        size = random.randint(18, 35)
+
+        net.add_node(
+            node,
+            label=node,
+            size=size
+        )
 
     for edge in G.edges:
         net.add_edge(edge[0], edge[1])
 
-    with tempfile.NamedTemporaryFile(delete=False, suffix=".html") as temp_file:
-        net.save_graph(temp_file.name)
-        html_content = open(temp_file.name, 'r', encoding='utf-8').read()
+    with tempfile.NamedTemporaryFile(delete=False, suffix='.html') as tmp:
+        net.save_graph(tmp.name)
+        html = open(tmp.name, 'r', encoding='utf-8').read()
 
-    components.html(html_content, height=520)
+    components.html(html, height=520)
 
-    st.markdown("## ⚔ Classical vs Quantum Security")
+    # -------------------------------------------------------
+    # INTERPRETATION PANEL
+    # -------------------------------------------------------
 
-    left, right = st.columns(2)
+    st.markdown("## 🧠 AI Cognitive Interpretation")
 
-    with left:
-        st.markdown("""
-<div class='card'>
-<h3>Classical Security</h3>
-<ul>
-<li>Messages may be copied silently</li>
-<li>Security based on computational complexity</li>
-<li>Harder to detect interception</li>
-</ul>
-</div>
-""", unsafe_allow_html=True)
+    interpretation = []
 
-    with right:
-        st.markdown("""
-<div class='card'>
-<h3>Quantum Security</h3>
-<ul>
-<li>Measurement disturbs quantum states</li>
-<li>Interception becomes detectable</li>
-<li>Security enforced through physics</li>
-</ul>
-</div>
-""", unsafe_allow_html=True)
+    if emotion == "Fearful":
+        interpretation.append(
+            "Fear-based contexts increased uncertainty and amplified interference effects."
+        )
 
-    st.markdown("## 🔑 Final Shared Key")
-
-    st.code(''.join(map(str, alice_key.tolist())))
-
-else:
-
-    st.markdown("""
-<div class='card'>
-<h2>🚀 How to Use QuantumNet</h2>
-
-1. Select a real-world scenario.
-2. Choose secure or intercepted channel.
-3. Launch the simulation.
-4. Observe how quantum communication responds.
-
-This demonstrates how future quantum communication systems may detect interception attempts through quantum state disturbance.
-</div>
-""", unsafe_allow_html=True)
+    if social_pressure > 0.7:
+        interpretation.append(
+           
